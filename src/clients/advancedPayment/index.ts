@@ -7,6 +7,7 @@
  *
  * @module advancedPayment
  */
+import { configForRequest } from '@src/mercadoPagoConfig';
 import create from './create';
 import get from './get';
 import search from './search';
@@ -41,16 +42,14 @@ export class AdvancedPayment {
 	 * Create a new advanced (split) payment distributed among multiple sellers.
 	 */
 	create({ body, requestOptions }: AdvancedPaymentCreateData): Promise<AdvancedPaymentResponse> {
-		this.config.options = { ...this.config.options, ...requestOptions };
-		return create({ body, config: this.config });
+		return create({ body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
 	 * Retrieve an advanced payment by its ID.
 	 */
 	get({ id, requestOptions }: AdvancedPaymentGetData): Promise<AdvancedPaymentResponse> {
-		this.config.options = { ...this.config.options, ...requestOptions };
-		return get({ id, config: this.config });
+		return get({ id, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -58,39 +57,34 @@ export class AdvancedPayment {
 	 */
 	search(advancedPaymentSearchOptions: AdvancedPaymentSearchData = {}): Promise<AdvancedPaymentSearchResponse> {
 		const { options, requestOptions } = advancedPaymentSearchOptions;
-		this.config.options = { ...this.config.options, ...requestOptions };
-		return search({ options, config: this.config });
+		return search({ options, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
 	 * Update an existing advanced payment with arbitrary fields.
 	 */
 	update({ id, body, requestOptions }: AdvancedPaymentUpdateData): Promise<AdvancedPaymentResponse> {
-		this.config.options = { ...this.config.options, ...requestOptions };
-		return update({ id, body, config: this.config });
+		return update({ id, body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
 	 * Cancel a pending advanced payment by setting its status to `cancelled`.
 	 */
 	cancel({ id, requestOptions }: AdvancedPaymentCancelData): Promise<AdvancedPaymentResponse> {
-		this.config.options = { ...this.config.options, ...requestOptions };
-		return cancel({ id, config: this.config });
+		return cancel({ id, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
 	 * Capture a previously authorised advanced payment.
 	 */
 	capture({ id, requestOptions }: AdvancedPaymentCaptureData): Promise<AdvancedPaymentResponse> {
-		this.config.options = { ...this.config.options, ...requestOptions };
-		return capture({ id, config: this.config });
+		return capture({ id, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
 	 * Change the money release date for all disbursements of an advanced payment.
 	 */
 	updateReleaseDate({ id, releaseDate, requestOptions }: AdvancedPaymentUpdateReleaseDateData): Promise<AdvancedPaymentResponse> {
-		this.config.options = { ...this.config.options, ...requestOptions };
-		return updateReleaseDate({ id, releaseDate, config: this.config });
+		return updateReleaseDate({ id, releaseDate, config: configForRequest(this.config, requestOptions) });
 	}
 }

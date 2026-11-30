@@ -10,6 +10,7 @@
 import get from './get';
 
 import type { UserGetData, UserResponse } from './get/types';
+import { configForRequest } from '@src/mercadoPagoConfig';
 import type { MercadoPagoConfig } from '@src/mercadoPagoConfig';
 
 /**
@@ -39,7 +40,6 @@ export class User {
 	 */
 	get(userGetData: UserGetData = {}): Promise<UserResponse> {
 		const { requestOptions } =  userGetData;
-		this.config.options = { ...this.config.options, ...requestOptions };
-		return get({ config: this.config });
+		return get({ config: configForRequest(this.config, requestOptions) });
 	}
 }

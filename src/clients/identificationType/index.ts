@@ -10,6 +10,7 @@
 
 import list from './list';
 
+import { configForRequest } from '@src/mercadoPagoConfig';
 import type { MercadoPagoConfig } from '@src/mercadoPagoConfig';
 import type { IdentificationTypeResponse, IdentificationTypeListData } from './list/types';
 
@@ -37,7 +38,6 @@ export class IdentificationType {
 	 */
 	list(identificationTypeListOptions: IdentificationTypeListData = {} as IdentificationTypeListData): Promise<IdentificationTypeResponse[]> {
 		const { requestOptions } =  identificationTypeListOptions;
-		this.config.options = { ...this.config.options, ...requestOptions };
-		return list({ config: this.config });
+		return list({ config: configForRequest(this.config, requestOptions) });
 	}
 }

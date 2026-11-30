@@ -48,3 +48,8 @@ export class MercadoPagoConfig {
 		this.options = config.options;
 	}
 }
+
+/** Combine global and request options without mutating shared configuration. */
+export function configForRequest(config: MercadoPagoConfig, requestOptions?: Options): MercadoPagoConfig {
+	return { ...config, options: { ...config.options, ...requestOptions } };
+}

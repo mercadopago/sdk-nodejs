@@ -15,6 +15,7 @@ import type { DisbursementRefundListAllData, DisbursementRefundListAllResponse }
 import type { DisbursementRefundCreateAllData } from './createAll/types';
 import type { DisbursementRefundCreateData } from './create/types';
 
+import { configForRequest } from '@src/mercadoPagoConfig';
 import type { MercadoPagoConfig } from '@src/mercadoPagoConfig';
 
 export class DisbursementRefund {
@@ -28,23 +29,20 @@ export class DisbursementRefund {
 	 * List all refunds for an advanced payment.
 	 */
 	listAll({ advancedPaymentId, requestOptions }: DisbursementRefundListAllData): Promise<DisbursementRefundListAllResponse> {
-		this.config.options = { ...this.config.options, ...requestOptions };
-		return listAll({ advancedPaymentId, config: this.config });
+		return listAll({ advancedPaymentId, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
 	 * Refund all disbursements of an advanced payment at once.
 	 */
 	createAll({ advancedPaymentId, body, requestOptions }: DisbursementRefundCreateAllData): Promise<DisbursementRefundResponse> {
-		this.config.options = { ...this.config.options, ...requestOptions };
-		return createAll({ advancedPaymentId, body, config: this.config });
+		return createAll({ advancedPaymentId, body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
 	 * Refund a specific disbursement by amount.
 	 */
 	create({ advancedPaymentId, disbursementId, body, requestOptions }: DisbursementRefundCreateData): Promise<DisbursementRefundResponse> {
-		this.config.options = { ...this.config.options, ...requestOptions };
-		return create({ advancedPaymentId, disbursementId, body, config: this.config });
+		return create({ advancedPaymentId, disbursementId, body, config: configForRequest(this.config, requestOptions) });
 	}
 }
