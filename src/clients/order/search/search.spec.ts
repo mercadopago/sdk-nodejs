@@ -2,6 +2,7 @@ import { RestClient } from '@utils/restClient';
 import { MercadoPagoConfig } from '@src/mercadoPagoConfig';
 import search from './index';
 import { OrderSearchResponse } from './types';
+import { Order } from '../index';
 
 jest.mock('@utils/restClient');
 
@@ -101,5 +102,34 @@ describe('Search Order', () => {
 		expect(order.config.online.retries.allowed).toBe(false);
 		expect(order.config.payment_method.installments.interest_free.type).toBe('range');
 		expect(order.config.payment_method.installments.interest_free.values).toEqual([2, 6]);
+	});
+
+	test('should forward Checkout Pro offset and limit through public Order.search alongside page pagination', async () => {
+		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
+		const searchData: Parameters<Order['search']>[0] = {
+			options: {
+				begin_date: '2026-01-01T00:00:00Z',
+				end_date: '2026-01-30T23:59:59Z',
+				page: 2,
+				page_size: 10,
+				offset: 10,
+				limit: 10,
+			},
+		};
+		const mockSearchResponse: OrderSearchResponse = {
+			data: [{ id: 'ORDTST01KS5AJ6HTK2HRQ3XJ3C2JCKP9', status: 'created', api_response: { status: 200, headers: ['content-type', ['application/json']] } }],
+			paging: { total: '54', total_pages: '6', offset: '10', limit: '10' },
+		};
+		const spyFetch = jest.spyOn(RestClient, 'fetch').mockResolvedValue(mockSearchResponse);
+
+		const result = await new Order(config).search(searchData);
+
+		expect(spyFetch).toHaveBeenCalledWith('/v1/orders', {
+			method: 'GET',
+			headers: { Authorization: 'Bearer access_token' },
+			queryParams: searchData.options,
+		});
+		expect(result.data?.[0].id).toBe('ORDTST01KS5AJ6HTK2HRQ3XJ3C2JCKP9');
+		expect(result.paging).toEqual({ total: '54', total_pages: '6', offset: '10', limit: '10' });
 	});
 });

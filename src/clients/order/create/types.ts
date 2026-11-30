@@ -92,6 +92,12 @@ export declare type CreateOrderConfig = {
 	 * `"P1D"` means the offline payment is available for 1 day.
 	 */
 	default_payment_due_date?: string;
+	/** Payer location for checkout flows. */
+	location?: { state_id?: string };
+	/** Point terminal configuration. */
+	point?: { terminal_id?: string; screen_time?: number; print_on_terminal?: boolean; ticket_number?: string };
+	/** QR Code checkout configuration; `mode` defaults to `static` when omitted. */
+	qr?: QrConfigRequest;
 	/** Online checkout configuration (redirect URLs, tracking pixels, auto-return, access restrictions). */
 	online?: OnlineConfigRequest;
 	/** Payment method constraints (blocked brands, max installments, interest-free ranges). */

@@ -15,6 +15,8 @@ export declare type OrderCancelData = {
   id: string;
   /** Per-call request options (timeout, idempotency key, etc.). */
   requestOptions?: Options;
+  /** Opt in to canceling an order at the Point terminal (requires compatible terminal software). */
+  allowCancelableStatus?: 'at_terminal';
 }
 
 /**
@@ -25,4 +27,6 @@ export declare type OrderCancelClient = {
   config: MercadoPagoConfig;
   /** Unique order identifier to cancel. */
   id: string;
+  /** Point cancellation status to permit via x-allow-cancelable-status. */
+  allowCancelableStatus?: 'at_terminal';
 }

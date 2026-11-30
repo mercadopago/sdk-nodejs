@@ -64,4 +64,81 @@ describe('Create Order transaction', () => {
 		);
 		expect(createdTransaction).toEqual(mockResponse);
 	});
+
+	test('public createTransaction serializes the financial institution in its payment method', async () => {
+		const { Order } = await import('../..');
+		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
+		const orderId = 'ORD01J49MMW3SSBK5PSV3DFR32959';
+		const body: OrderCreateTransactionRequest = {
+			payments: [{
+				amount: '100.00',
+				payment_method: { id: 'master', financial_institution: 'bank_123' },
+			}],
+		};
+		const response: TransactionsApiResponse = {
+			api_response: { status: 201, headers: ['content-type', ['application/json']] },
+			payments: [{ amount: '100.00' }],
+		};
+		const spyFetch = jest.spyOn(RestClient, 'fetch').mockResolvedValue(response);
+
+		await order.createTransaction({ id: orderId, body });
+
+		expect(spyFetch).toHaveBeenCalledWith(`/v1/orders/${orderId}/transactions`, {
+			method: 'POST',
+			headers: { Authorization: 'Bearer access_token' },
+			body: JSON.stringify({
+				payments: [{
+					amount: '100.00',
+					payment_method: { id: 'master', financial_institution: 'bank_123' },
+				}],
+			}),
+		});
+	});
+
+	test('public createTransaction exposes payment method financial institution and installment amount', async () => {
+		const { Order } = await import('../..');
+		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
+		const response: TransactionsApiResponse = {
+			api_response: { status: 201, headers: ['content-type', ['application/json']] },
+			payments: [{
+				id: 'PAY01J49MMW3SSBK5PSV3DFR32959',
+				payment_method: {
+					financial_institution: 'bank_123',
+					installment_amount: '50.00',
+				},
+			}],
+		};
+		jest.spyOn(RestClient, 'fetch').mockResolvedValue(response);
+
+		const result: TransactionsApiResponse = await order.createTransaction({
+			id: 'ORD01J49MMW3SSBK5PSV3DFR32959',
+			body: { payments: [{ amount: '100.00' }] },
+		});
+
+		expect(result.payments?.[0].payment_method?.financial_institution).toBe('bank_123');
+		expect(result.payments?.[0].payment_method?.installment_amount).toBe('50.00');
+	});
+
+	test('public createTransaction accepts a shared payment method request with only a financial institution', async () => {
+		const { Order } = await import('../..');
+		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
+		const body: OrderCreateTransactionRequest = {
+			payments: [{ payment_method: { financial_institution: 'bank_456' } }],
+		};
+		const response: TransactionsApiResponse = {
+			api_response: { status: 201, headers: ['content-type', ['application/json']] },
+			payments: [{ payment_method: { financial_institution: 'bank_456', installment_amount: '25.00' } }],
+		};
+		const spyFetch = jest.spyOn(RestClient, 'fetch').mockResolvedValue(response);
+
+		const result: TransactionsApiResponse = await order.createTransaction({ id: 'order_456', body });
+
+		expect(spyFetch).toHaveBeenCalledWith('/v1/orders/order_456/transactions', {
+			method: 'POST',
+			headers: { Authorization: 'Bearer access_token' },
+			body: JSON.stringify({ payments: [{ payment_method: { financial_institution: 'bank_456' } }] }),
+		});
+		expect(result.payments?.[0].payment_method?.financial_institution).toBe('bank_456');
+		expect(result.payments?.[0].payment_method?.installment_amount).toBe('25.00');
+	});
 });
