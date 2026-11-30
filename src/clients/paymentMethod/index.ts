@@ -10,6 +10,7 @@
 
 import get from './get';
 
+import { configForRequest } from '@src/mercadoPagoConfig';
 import type { MercadoPagoConfig } from '@src/mercadoPagoConfig';
 import type { PaymentMethodResponse } from './get/types';
 import type { Options } from '@src/types';
@@ -41,7 +42,6 @@ export class PaymentMethod {
 	 */
 	get(paymentMethodsGetOptions: {requestOptions?: Options;} = {}): Promise<PaymentMethodResponse[]> {
 		const { requestOptions } =  paymentMethodsGetOptions;
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return get({ config });
+		return get({ config: configForRequest(this.config, requestOptions) });
 	}
 }

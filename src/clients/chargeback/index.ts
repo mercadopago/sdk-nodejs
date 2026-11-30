@@ -13,6 +13,7 @@ import type { ChargebackResponse } from './commonTypes';
 import type { ChargebackGetData } from './get/types';
 import type { ChargebackSearchData, ChargebackSearchResponse } from './search/types';
 
+import { configForRequest } from '@src/mercadoPagoConfig';
 import type { MercadoPagoConfig } from '@src/mercadoPagoConfig';
 
 export class Chargeback {
@@ -26,8 +27,7 @@ export class Chargeback {
 	 * Retrieve a single chargeback by its ID.
 	 */
 	get({ id, requestOptions }: ChargebackGetData): Promise<ChargebackResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return get({ id, config });
+		return get({ id, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -35,7 +35,6 @@ export class Chargeback {
 	 */
 	search(chargebackSearchOptions: ChargebackSearchData = {}): Promise<ChargebackSearchResponse> {
 		const { options, requestOptions } = chargebackSearchOptions;
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return search({ options, config });
+		return search({ options, config: configForRequest(this.config, requestOptions) });
 	}
 }

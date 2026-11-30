@@ -18,6 +18,7 @@ import { createAutoPagingIterable } from '@utils/pagination';
 
 import type { PaymentResponse } from './commonTypes';
 import type { PaymentSearchData, PaymentSearch, PaymentSearchResult } from './search/types';
+import { configForRequest } from '@src/mercadoPagoConfig';
 import type { MercadoPagoConfig } from '@src/mercadoPagoConfig';
 import type { PaymentCreateData } from './create/types';
 import type { PaymentCaptureData } from './capture/types';
@@ -52,8 +53,7 @@ export class Payment {
 	 */
 	search(paymentSearchOptions: PaymentSearchData = {}): Promise<PaymentSearch> {
 		const { options, requestOptions } = paymentSearchOptions;
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return search({ options, config });
+		return search({ options, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -64,8 +64,7 @@ export class Payment {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/payment/cancel.ts Usage Example}
 	 */
 	cancel({ id, requestOptions }: PaymentCancelData): Promise<PaymentResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return cancel({ id, config } );
+		return cancel({ id, config: configForRequest(this.config, requestOptions) } );
 	}
 
 	/**
@@ -77,8 +76,7 @@ export class Payment {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/payment/capture.ts Usage Example}
 	 */
 	capture({ id, transaction_amount, requestOptions }: PaymentCaptureData): Promise<PaymentResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return capture({ id, transaction_amount, config });
+		return capture({ id, transaction_amount, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -90,8 +88,7 @@ export class Payment {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/payment/create.ts Usage Example}
 	 */
 	create({ body, requestOptions }: PaymentCreateData): Promise<PaymentResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return create({ body, config });
+		return create({ body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -102,8 +99,7 @@ export class Payment {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/payment/get.ts Usage Example}
 	 */
 	get({ id, requestOptions }: PaymentGetData): Promise<PaymentResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return get({ id, config } );
+		return get({ id, config: configForRequest(this.config, requestOptions) } );
 	}
 
 	/**
@@ -112,8 +108,7 @@ export class Payment {
 	 * Accepts any subset of payment fields to modify on the existing resource.
 	 */
 	update({ id, body, requestOptions }: PaymentUpdateData): Promise<PaymentResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return update({ id, body, config });
+		return update({ id, body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -132,8 +127,7 @@ export class Payment {
 		const { options, requestOptions } = searchData;
 		return createAutoPagingIterable<PaymentSearchResult, Record<string, unknown>>(
 			(opts) => {
-				const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-				return search({ options: { ...options, ...opts as typeof options }, config }) as Promise<PaymentSearch>;
+				return search({ options: { ...options, ...opts as typeof options }, config: configForRequest(this.config, requestOptions) }) as Promise<PaymentSearch>;
 			},
 			options as unknown as Record<string, unknown>,
 		);

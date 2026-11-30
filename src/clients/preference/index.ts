@@ -9,6 +9,7 @@
  * @module clients/preference
  */
 
+import { configForRequest } from '@src/mercadoPagoConfig';
 import get from './get';
 import create from './create';
 import update from './update';
@@ -43,8 +44,7 @@ export class Preference {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/preference/get.ts Usage Example }.
 	 */
 	get({ preferenceId, requestOptions }: PreferenceGetData): Promise<PreferenceResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return get({ id: preferenceId, config });
+		return get({ id: preferenceId, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -53,8 +53,7 @@ export class Preference {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/preference/create.ts Usage Example }.
 	 */
 	create({ body, requestOptions }: PreferenceCreateData): Promise<PreferenceResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return create({ body, config });
+		return create({ body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -63,8 +62,7 @@ export class Preference {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/preference/update.ts Usage Example }.
 	 */
 	update({ id, updatePreferenceRequest, requestOptions }: PreferenceUpdateData): Promise<PreferenceResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return update({ id, updatePreferenceRequest, config });
+		return update({ id, updatePreferenceRequest, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -74,8 +72,7 @@ export class Preference {
 	 */
 	search(preferenceSearchData: PreferenceSearchData = {}): Promise<PreferenceSearchResponse> {
 		const { options, requestOptions } = preferenceSearchData;
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return search({ options, config });
+		return search({ options, config: configForRequest(this.config, requestOptions) });
 	}
 
 }

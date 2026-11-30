@@ -8,6 +8,7 @@
  * @module merchantOrder
  */
 
+import { configForRequest } from '@src/mercadoPagoConfig';
 import create from './create';
 import get from './get';
 import update from './update';
@@ -42,8 +43,7 @@ export class MerchantOrder {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/merchantOrder/create.ts Usage Example }.
 	 */
 	create({ body, requestOptions }: MerchantOrderCreateData): Promise<MerchantOrderResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return create({ body, config });
+		return create({ body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -52,8 +52,7 @@ export class MerchantOrder {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/merchantOrder/get.ts Usage Example }.
 	 */
 	get({ merchantOrderId, requestOptions }: MerchantOrderGetData): Promise<MerchantOrderResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return get({ merchantOrderId, config });
+		return get({ merchantOrderId, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -62,8 +61,7 @@ export class MerchantOrder {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/merchantOrder/update.ts Usage Example }.
 	 */
 	update({ merchantOrderId, body, requestOptions }: MerchantOrderUpdateData): Promise<MerchantOrderResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return update({ merchantOrderId, body, config });
+		return update({ merchantOrderId, body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -73,7 +71,6 @@ export class MerchantOrder {
 	 */
 	search(merchantOrderSearchOptions: MerchantOrderSearchData = {}): Promise<MerchantOrderSearchResultsPage> {
 		const { options, requestOptions } = merchantOrderSearchOptions;
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return search({ options, config });
+		return search({ options, config: configForRequest(this.config, requestOptions) });
 	}
 }

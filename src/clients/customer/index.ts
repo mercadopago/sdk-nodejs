@@ -10,6 +10,7 @@
  * @module clients/customer
  */
 
+import { configForRequest } from '@src/mercadoPagoConfig';
 import get from './get';
 import create from './create';
 import remove from './remove';
@@ -50,8 +51,7 @@ export class Customer {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/customer/create.ts Usage Example  }.
 	 */
 	create ({ body, requestOptions }: CustomerCreateData): Promise<CustomerResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return create({ body, config });
+		return create({ body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -60,8 +60,7 @@ export class Customer {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/customer/get.ts Usage Example  }.
 	 */
 	get({ customerId, requestOptions }: CustomerGetRemoveData): Promise<CustomerResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return get({ customerId, config });
+		return get({ customerId, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -70,8 +69,7 @@ export class Customer {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/customer/remove.ts Usage Example  }.
 	 */
 	remove({ customerId, requestOptions }: CustomerGetRemoveData): Promise<CustomerResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return remove({ customerId, config });
+		return remove({ customerId, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -80,8 +78,7 @@ export class Customer {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/customer/update.ts Usage Example  }.
 	 */
 	update({ customerId, body, requestOptions }: CustomerUpdateData): Promise<CustomerResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return update({ customerId: customerId, body, config });
+		return update({ customerId: customerId, body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -91,8 +88,7 @@ export class Customer {
 	 */
 	search(CustomerSearchOptions: CustomerSearchData = {}): Promise<CustomerSearchResultsPage> {
 		const { options, requestOptions } = CustomerSearchOptions;
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return search({ options, config });
+		return search({ options, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -136,8 +132,7 @@ export class Customer {
 		const { options, requestOptions } = searchData;
 		return createAutoPagingIterable<CustomerResponse, Record<string, unknown>>(
 			(opts) => {
-				const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-				return search({ options: { ...options, ...opts as typeof options }, config }) as Promise<CustomerSearchResultsPage>;
+				return search({ options: { ...options, ...opts as typeof options }, config: configForRequest(this.config, requestOptions) }) as Promise<CustomerSearchResultsPage>;
 			},
 			options as unknown as Record<string, unknown>,
 		);

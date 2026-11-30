@@ -21,6 +21,7 @@ import type { PreApprovalResponse } from './commonTypes';
 import type { PreApprovalSearchData, PreApprovalSearchResponse } from './search/types';
 import type { PreApprovalUpdateData, PreApprovalUpdateResponse } from './update/types';
 
+import { configForRequest } from '@src/mercadoPagoConfig';
 import type { MercadoPagoConfig } from '@src/mercadoPagoConfig';
 
 /**
@@ -45,8 +46,7 @@ export class PreApproval {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/preApproval/create.ts Usage Example }.
 	 */
 	create({ body, requestOptions }: PreApprovalCreateData): Promise<PreApprovalResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return create({ body, config });
+		return create({ body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -55,8 +55,7 @@ export class PreApproval {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/preApproval/get.ts Usage Example }.
 	 */
 	get({ id, requestOptions }: PreApprovalGetData): Promise<PreApprovalResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return get({ id, config });
+		return get({ id, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -66,8 +65,7 @@ export class PreApproval {
 	 */
 	search(preApprovalSearchData: PreApprovalSearchData = {}): Promise<PreApprovalSearchResponse> {
 		const { options, requestOptions } =  preApprovalSearchData;
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return search({ options, config });
+		return search({ options, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -76,7 +74,6 @@ export class PreApproval {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/preApproval/update.ts Usage Example }.
 	 */
 	update({ id, body, requestOptions }: PreApprovalUpdateData): Promise<PreApprovalUpdateResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return update({ id, body, config });
+		return update({ id, body, config: configForRequest(this.config, requestOptions) });
 	}
 }

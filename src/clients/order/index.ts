@@ -20,6 +20,7 @@ import createTransaction from './transaction/create';
 import updateTransaction from './transaction/update';
 import deleteTransaction from './transaction/delete';
 
+import { configForRequest } from '@src/mercadoPagoConfig';
 import type { MercadoPagoConfig } from '@src/mercadoPagoConfig';
 import { OrderResponse, PaymentApiResponse, TransactionsApiResponse } from './commonTypes';
 import { OrderCreateData } from './create/types';
@@ -60,8 +61,7 @@ export class Order {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/order/create.ts Usage Example}
 	 */
 	create({ body, requestOptions }: OrderCreateData): Promise<OrderResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return create({ body, config });
+		return create({ body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -72,8 +72,7 @@ export class Order {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/order/get.ts Usage Example}
 	 */
 	get({ id, requestOptions }: OrderGetData): Promise<OrderResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return get({ id, config });
+		return get({ id, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -85,8 +84,7 @@ export class Order {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/order/process.ts Usage Example}
 	 */
 	process({ id, requestOptions }: OrderProcessData): Promise<OrderResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return process({ id, config });
+		return process({ id, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -98,8 +96,7 @@ export class Order {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/order/capture.ts Usage Example}
 	 */
 	capture({ id, requestOptions }: OrderCaptureData): Promise<OrderResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return capture({ id, config });
+		return capture({ id, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -110,8 +107,7 @@ export class Order {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/order/cancel.ts Usage Example}
 	 */
 	cancel({ id, requestOptions }: OrderCancelData): Promise<OrderResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return cancel({ id, config });
+		return cancel({ id, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -125,8 +121,7 @@ export class Order {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/order/refundPartial.ts Partial Refund Example}
 	 */
 	refund({ id, body, requestOptions }: OrderRefundData): Promise<OrderResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return refund({ id, body, config });
+		return refund({ id, body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -140,8 +135,7 @@ export class Order {
 	search(searchData?: OrderSearchData): Promise<OrderSearchResponse> {
 		const options = searchData?.options;
 		const requestOptions = searchData?.requestOptions;
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return search({ options, config });
+		return search({ options, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -152,8 +146,7 @@ export class Order {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/order/transaction/create.ts Usage Example}
 	 */
 	createTransaction({ id, body, requestOptions }: OrderCreateTransactionData): Promise<TransactionsApiResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return createTransaction({ id, body, config });
+		return createTransaction({ id, body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -164,8 +157,7 @@ export class Order {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/order/transaction/update.ts Usage Example}
 	 */
 	updateTransaction({ id, transactionId, body, requestOptions }: OrderUpdateTransactionData): Promise<PaymentApiResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return updateTransaction({ id, transactionId, body, config });
+		return updateTransaction({ id, transactionId, body, config: configForRequest(this.config, requestOptions) });
 	}
 
 	/**
@@ -176,7 +168,6 @@ export class Order {
 	 * @see {@link https://github.com/mercadopago/sdk-nodejs/blob/master/src/examples/order/transaction/delete.ts Usage Example}
 	 */
 	deleteTransaction({ id, transactionId, requestOptions }: OrderDeleteTransactionData): Promise<ApiResponse> {
-		const config = { ...this.config, options: { ...this.config.options, ...requestOptions } };
-		return deleteTransaction({ id, transactionId, config });
+		return deleteTransaction({ id, transactionId, config: configForRequest(this.config, requestOptions) });
 	}
 }
