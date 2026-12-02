@@ -12,9 +12,7 @@ describe('Get Order', () => {
 		const mockOrderResponse: OrderResponse = {
 			api_response: {
 				status: 200,
-				headers: [
-					'Content-Type', ['application/json']
-				]
+				headers: { 'Content-Type': ['application/json'] }
 			},
 			id: orderId,
 			status: '200',
@@ -41,9 +39,7 @@ describe('Get Order', () => {
 		const mockOrderResponse: OrderResponse = {
 			api_response: {
 				status: 200,
-				headers: [
-					'Content-Type', ['application/json']
-				]
+				headers: { 'Content-Type': ['application/json'] }
 			},
 			id: orderId,
 			type: 'online',
@@ -83,7 +79,7 @@ describe('Get Order', () => {
 	test('should expose automatic payment subscription response fields', async () => {
 		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			transactions: {
 				payments: [{
 					automatic_payments: {
@@ -109,7 +105,7 @@ describe('Get Order', () => {
 	test('should expose Checkout Pro payment and Point card response fields', async () => {
 		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			transactions: {
 				payments: [{
 					confirmed_amount: '120.00',
@@ -137,7 +133,7 @@ describe('Get Order', () => {
 		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
 		const orderId = 'ORD00001111222233334444555566';
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			type: 'point',
 			config: { point: {} },
@@ -169,7 +165,7 @@ describe('Get Order', () => {
 		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
 		const orderId = 'ORD00001111222233334444555566';
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			type: 'qr',
 			config: { qr: { external_pos_id: 'EXTERNALPOS019285', mode: 'dynamic' } },
@@ -192,7 +188,7 @@ describe('Get Order', () => {
 		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
 		const orderId = 'ORD00001111222233334444555567';
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			type: 'qr',
 			config: { qr: { external_pos_id: 'EXTERNALPOS019285', mode: 'static' } },
@@ -219,7 +215,7 @@ describe('Get Order', () => {
 		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
 		const orderId = 'ORD00001111222233334444555568';
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			type: 'qr',
 			config: { qr: { external_pos_id: 'EXTERNALPOS019285', mode: 'dynamic' } },

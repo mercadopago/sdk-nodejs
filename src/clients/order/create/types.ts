@@ -7,7 +7,7 @@
 import { Phone } from '../../../clients/commonTypes';
 import { MercadoPagoConfig } from '../../../mercadoPagoConfig';
 import { Options } from '../../../types';
-import { Address, AutomaticPayments, Identification, InstallmentsConfig, Item, RetriesConfig, StoredCredential, SubscriptionData, Track, TransactionSecurity } from '../commonTypes';
+import { Address, AutomaticPayments, Identification, InstallmentsConfig, Item, RetriesConfig, StoredCredential, SubscriptionData, Track, TransactionSecurity, SplitRules, CashOutAdditionalInfo } from '../commonTypes';
 
 /**
  * Internal client payload passed to the create order REST call.
@@ -79,6 +79,12 @@ export declare type CreateOrderRequest = {
 	shipment?: ShipmentRequest;
 	/** Integration metadata identifying the integrator, platform, corporation, and sponsor. */
 	integration_data?: IntegrationDataRequest;
+	/** Split 1:N receivers and their assigned amounts. */
+	splits?: OrderSplitRequest[];
+	/** Tax lines for supported sites and order types. */
+	taxes?: OrderTaxRequest[];
+	/** Discounts grouped by payment method. */
+	discounts?: OrderDiscountsRequest;
 };
 
 /**
@@ -95,9 +101,11 @@ export declare type CreateOrderConfig = {
 	/** Payer location for checkout flows. */
 	location?: { state_id?: string };
 	/** Point terminal configuration. */
-	point?: { terminal_id?: string; screen_time?: number; print_on_terminal?: boolean; ticket_number?: string };
+	point?: { terminal_id?: string; screen_time?: string; print_on_terminal?: string; ticket_number?: string };
 	/** QR Code checkout configuration; `mode` defaults to `static` when omitted. */
 	qr?: QrConfigRequest;
+	/** Fixed or percentage allocation for split receiver amounts. */
+	split_rules?: SplitRules;
 	/** Online checkout configuration (redirect URLs, tracking pixels, auto-return, access restrictions). */
 	online?: OnlineConfigRequest;
 	/** Payment method constraints (blocked brands, max installments, interest-free ranges). */
@@ -161,6 +169,8 @@ export declare type PaymentMethodConfigRequest = {
 export declare type TransactionsRequest = {
 	/** One or more payment entries. */
 	payments?: PaymentRequest[];
+	/** Cash-out transactions for supported QR accounts. */
+	cash_outs?: CashOutRequest[];
 };
 
 /**
@@ -244,6 +254,14 @@ export declare type ShipmentRequest = {
 	free_methods?: ShippingFreeMethod[];
 	/** Delivery destination address. */
 	address?: ShipmentAddressRequest;
+	/** Legacy delivery address. */
+	receiver_address?: ShipmentAddressRequest;
+	/** Package dimensions. */
+	width?: number;
+	height?: number;
+	/** Express delivery and seller pickup flags. */
+	express_shipment?: boolean;
+	pick_up_on_seller?: boolean;
 };
 
 /**
@@ -272,8 +290,12 @@ export declare type ShipmentAddressRequest = {
 	neighborhood?: string;
 	/** City name. */
 	city?: string;
+	/** Legacy city name. */
+	city_name?: string;
 	/** State or province. */
 	state?: string;
+	/** Legacy state or province name. */
+	state_name?: string;
 	/** Additional address detail. */
 	complement?: string;
 	/** Country name or ISO code. */
@@ -299,4 +321,45 @@ export declare type IntegrationDataRequest = {
 export declare type SponsorRequest = {
 	/** MercadoPago user ID of the sponsoring marketplace owner. Type: string. */
 	id?: string;
+};
+
+/** Point-of-sale configuration for QR orders. */
+export declare type QrConfigRequest = {
+	/** External point-of-sale identifier. */
+	external_pos_id?: string;
+	/** Static, dynamic, or hybrid QR mode. */
+	mode?: string;
+};
+
+/** Receiver allocation for a Split Payments 1:N order. */
+export declare type OrderSplitRequest = {
+	/** Owner user ID or partner consent identifier. */
+	receiver_id: string;
+	/** Receiver role required when creating a split. */
+	receiver_type: 'owner' | 'partner';
+	/** Fixed amount or percentage as a decimal string. */
+	amount: string;
+	/** Description of the receiver's portion. */
+	description?: string;
+};
+
+/** Tax line for supported sites and order types. */
+export declare type OrderTaxRequest = {
+	payer_condition?: string;
+	type?: string;
+	value?: string;
+};
+
+/** Discounts grouped by payment method. */
+export declare type OrderDiscountsRequest = {
+	payment_methods?: {
+		type?: string;
+		new_total_amount?: string;
+	}[];
+};
+
+/** Cash-out transaction for supported QR accounts. */
+export declare type CashOutRequest = {
+	amount?: string;
+	additional_info?: CashOutAdditionalInfo;
 };

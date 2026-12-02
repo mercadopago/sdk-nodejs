@@ -75,7 +75,7 @@ export declare type OrderEventsData = {
 };
 
 /** A successful simulation returns 204 No Content, with only SDK HTTP metadata. */
-export declare interface OrderEventsResponse extends ApiResponse {}
+export declare type OrderEventsResponse = ApiResponse;
 
 /** Final Point order statuses accepted by the event simulation request. */
 export declare type OrderEventsStatus = OrderEventsRequest['status'];

@@ -32,9 +32,7 @@ describe('Create Order transaction', () => {
 		const mockResponse: TransactionsApiResponse = {
 			api_response: {
 				status: 201,
-				headers: [
-					'Content-Type', ['application/json']
-				]
+				headers: { 'Content-Type': ['application/json'] }
 			},
 			payments: [
 				{
@@ -76,7 +74,7 @@ describe('Create Order transaction', () => {
 			}],
 		};
 		const response: TransactionsApiResponse = {
-			api_response: { status: 201, headers: ['content-type', ['application/json']] },
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
 			payments: [{ amount: '100.00' }],
 		};
 		const spyFetch = jest.spyOn(RestClient, 'fetch').mockResolvedValue(response);
@@ -99,7 +97,7 @@ describe('Create Order transaction', () => {
 		const { Order } = await import('../..');
 		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
 		const response: TransactionsApiResponse = {
-			api_response: { status: 201, headers: ['content-type', ['application/json']] },
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
 			payments: [{
 				id: 'PAY01J49MMW3SSBK5PSV3DFR32959',
 				payment_method: {
@@ -126,7 +124,7 @@ describe('Create Order transaction', () => {
 			payments: [{ payment_method: { financial_institution: 'bank_456' } }],
 		};
 		const response: TransactionsApiResponse = {
-			api_response: { status: 201, headers: ['content-type', ['application/json']] },
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
 			payments: [{ payment_method: { financial_institution: 'bank_456', installment_amount: '25.00' } }],
 		};
 		const spyFetch = jest.spyOn(RestClient, 'fetch').mockResolvedValue(response);

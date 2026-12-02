@@ -12,9 +12,7 @@ describe('Process Order', () => {
 		const mockOrderResponse: OrderResponse = {
 			api_response: {
 				status: 200,
-				headers: [
-					'Content-Type', ['application/json']
-				]
+				headers: { 'Content-Type': ['application/json'] }
 			},
 			id: orderId,
 			type: 'online',
@@ -42,7 +40,7 @@ describe('Process Order', () => {
 		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
 		const orderId = 'ORD01J49MMW3SSBK5PSV3DFR32959';
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			status: 'processed',
 			transactions: {

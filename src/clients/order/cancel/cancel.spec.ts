@@ -12,9 +12,7 @@ describe('Cancel Order', () => {
 		const mockOrderResponse: OrderResponse = {
 			api_response: {
 				status: 200,
-				headers: [
-					'Content-Type', ['application/json']
-				]
+				headers: { 'Content-Type': ['application/json'] }
 			},
 			id: orderId,
 			type: 'online',
@@ -49,7 +47,7 @@ describe('Cancel Order', () => {
 	test('should expose Point configuration from a successful cancellation', async () => {
 		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			id: 'ORD0000ABCD222233334444555566',
 			type: 'point',
 			status: 'canceled',
@@ -71,7 +69,7 @@ describe('Cancel Order', () => {
 		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
 		const orderId = 'ORD00001111222233334444555566';
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			type: 'point',
 			status: 'canceled',
@@ -98,7 +96,7 @@ describe('Cancel Order', () => {
 		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
 		const orderId = 'ORD0000ABCD222233334444555566';
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 202, headers: ['content-type', ['application/json']] },
+			api_response: { status: 202, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			type: 'point',
 			status: 'at_terminal',
@@ -130,7 +128,7 @@ describe('Cancel Order', () => {
 		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
 		const orderId = 'ORD0000ABCD222233334444555566';
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			type: 'point',
 			status: 'canceled',
@@ -150,7 +148,7 @@ describe('Cancel Order', () => {
 		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
 		const orderId = 'ORD00001111222233334444555566';
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			type: 'qr',
 			status: 'canceled',
@@ -175,7 +173,7 @@ describe('Cancel Order', () => {
 		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
 		const orderId = 'ORD00001111222233334444555567';
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			type: 'qr',
 			status: 'canceled',
@@ -209,7 +207,7 @@ describe('Cancel Order', () => {
 		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
 		const orderId = 'ORD00001111222233334444555569';
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 200, headers: ['content-type', ['application/json']] },
+			api_response: { status: 200, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			type: 'qr',
 			status: 'canceled',

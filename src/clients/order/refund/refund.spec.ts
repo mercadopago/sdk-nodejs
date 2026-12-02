@@ -13,9 +13,7 @@ describe('Refund Total Order', () => {
 		const mockOrderResponse: OrderResponse = {
 			api_response: {
 				status: 201,
-				headers: [
-					'Content-Type', ['application/json']
-				]
+				headers: { 'Content-Type': ['application/json'] }
 			},
 			id: orderId,
 			status: 'refunded',
@@ -61,9 +59,7 @@ describe('Refund Total Order', () => {
 		const mockOrderResponse: OrderResponse = {
 			api_response: {
 				status: 201,
-				headers: [
-					'Content-Type', ['application/json']
-				]
+				headers: { 'Content-Type': ['application/json'] }
 			},
 			id: orderId,
 			status: 'processed',
@@ -104,7 +100,7 @@ describe('Refund Total Order', () => {
 			splits: [{ receiver_id: '550e8400-e29b-41d4-a716-446655440001', amount: '250.00' }],
 		};
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 201, headers: ['content-type', ['application/json']] },
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			status: 'processed',
 			status_detail: 'partially_refunded',
@@ -131,7 +127,7 @@ describe('Refund Total Order', () => {
 			splits: [{ user_id: 1, amount: '50.00' }],
 		};
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 201, headers: ['content-type', ['application/json']] },
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
 			id: orderId,
 			status: 'processed',
 			status_detail: 'partially_refunded',

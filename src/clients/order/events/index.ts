@@ -4,6 +4,10 @@ import type { OrderEventsClient, OrderEventsResponse } from './types';
 
 /** Simulate a final status for a Point order created with test credentials. */
 export default function events({ id, body, config }: OrderEventsClient): Promise<OrderEventsResponse> {
+	// Inspect fields that typed callers cannot supply for other statuses,
+	// while still rejecting invalid input received from JavaScript.
+	const optionalFields: { status_detail?: string; payment_method_id?: string } = body;
+
 	if (!['processed', 'failed', 'canceled', 'expired', 'refunded', 'action_required'].includes(body.status)) {
 		throw new TypeError('Invalid order event status');
 	}
@@ -28,7 +32,7 @@ export default function events({ id, body, config }: OrderEventsClient): Promise
 		].includes(body.status_detail)) {
 			throw new TypeError('Invalid failed order event status_detail');
 		}
-	} else if (body.status_detail !== undefined || body.payment_method_id !== undefined) {
+	} else if (optionalFields.status_detail !== undefined || optionalFields.payment_method_id !== undefined) {
 		throw new TypeError('Status detail and payment method ID require processed or failed status');
 	}
 

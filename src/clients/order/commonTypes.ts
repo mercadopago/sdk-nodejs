@@ -84,6 +84,8 @@ export declare interface OrderResponse extends ApiResponse {
 	type_response?: TypeResponse;
 	/** Shipment details returned for physical-goods checkout orders. */
 	shipment?: OrderShipmentResponse;
+	/** Split receivers and their assigned amounts. */
+	splits?: OrderSplitResponse[];
 }
 
 /**
@@ -120,12 +122,18 @@ export declare type Config = {
 	point?: PointConfigResponse;
 	/** QR code point-of-sale configuration returned with a QR order. */
 	qr?: QrConfigResponse;
+	/** Allocation mode used by split receivers. */
+	split_rules?: SplitRules;
 }
 
 /** Point terminal configuration returned for Point orders. */
 export declare type PointConfigResponse = {
 	/** Identifier of the terminal assigned to the order. */
 	terminal_id?: string;
+	/** Receipt printing mode. */
+	print_on_terminal?: string;
+	/** Screen duration in ISO 8601 format. */
+	screen_time?: string;
 }
 
 /** QR configuration returned for QR and QR cash-out orders. */
@@ -300,6 +308,8 @@ export declare interface TransactionsApiResponse extends ApiResponse {
 
 /** Cash-out transaction returned for a QR cash-out order. */
 export declare type CashOutResponse = {
+	/** Integrator-assigned transaction reference. */
+	reference_id?: string;
 	/** Identifier assigned to the cash-out transaction. */
 	id?: string;
 	/** Cash-out amount as a decimal string. */
@@ -309,7 +319,7 @@ export declare type CashOutResponse = {
 	/** Detailed cash-out status (for example, `ready_to_process`). */
 	status_detail?: string;
 	/** Additional information returned with the cash-out transaction. */
-	additional_info?: Record<string, unknown>;
+	additional_info?: CashOutAdditionalInfo & Record<string, unknown>;
 }
 
 /**
@@ -343,7 +353,7 @@ export declare type PaymentResponse = {
 	/** Taxes applied to the processed payment as a decimal string (Checkout API). */
 	taxes_amount?: string;
 	/** Card digits returned for a Point payment. */
-	card?: { first_digits?: string; last_digits?: string };
+	card?: PaymentCardResponse;
 	/** Total amount refunded for this payment as a decimal string. */
 	refunded_amount?: string;
 	/** Payment provider or acquirer identifier. */
@@ -778,3 +788,63 @@ export declare type ExternalCategoryResponse = {
 	/** External category identifier. */
 	id?: string;
 }
+
+/** Allocation rule shared by split requests and responses. */
+export declare type SplitRules = {
+	amount_type?: 'fixed' | 'percentage';
+};
+
+/** Split receiver returned by the Orders API. */
+export declare type OrderSplitResponse = {
+	receiver_id?: string;
+	receiver_type?: string;
+	amount?: string;
+	description?: string;
+};
+
+/** Additional details for a cash-out transaction. */
+export declare type CashOutAdditionalInfo = {
+	agency_type?: string;
+	bank_service_code?: string;
+	external_cashier_id?: number;
+	fixed_amount?: boolean;
+};
+
+/** Card data returned for an order payment; fields depend on the channel. */
+export declare type PaymentCardResponse = {
+	id?: string;
+	/** Point-specific card digits. */
+	first_digits?: string;
+	last_digits?: string;
+	first_six_digits?: string;
+	last_four_digits?: string;
+	expiration_month?: number;
+	expiration_year?: number;
+	cardholder?: {
+		name?: string;
+		identification?: Identification;
+	};
+};
+
+/** Shipment returned by the Orders API. */
+export declare type OrderShipmentResponse = {
+	mode?: string;
+	local_pickup?: boolean;
+	cost?: string;
+	free_shipping?: boolean;
+	free_methods?: { id?: number }[];
+	address?: OrderShipmentAddressResponse;
+	receiver_address?: OrderShipmentAddressResponse;
+	width?: number;
+	height?: number;
+	express_shipment?: boolean;
+	pick_up_on_seller?: boolean;
+};
+
+/** Delivery address, including legacy city and state names. */
+export declare type OrderShipmentAddressResponse = Address & {
+	floor?: string;
+	apartment?: string;
+	city_name?: string;
+	state_name?: string;
+};

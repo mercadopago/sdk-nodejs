@@ -571,8 +571,8 @@ describe('Create Order — Checkout API variants', () => {
 			config: {
 				point: {
 					terminal_id: 'terminal-1',
-					screen_time: 30,
-					print_on_terminal: true,
+					screen_time: 'PT30S',
+					print_on_terminal: 'no_ticket',
 					ticket_number: 'ticket-1',
 				},
 			},
@@ -586,8 +586,8 @@ describe('Create Order — Checkout API variants', () => {
 		}));
 		expect(JSON.parse(JSON.stringify(body))).toMatchObject({ config: { point: {
 			terminal_id: 'terminal-1',
-			screen_time: 30,
-			print_on_terminal: true,
+			screen_time: 'PT30S',
+			print_on_terminal: 'no_ticket',
 			ticket_number: 'ticket-1',
 		} } });
 	});
@@ -598,7 +598,7 @@ describe('Create Order — QR responses', () => {
 		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
 		const body: CreateOrderRequest = { type: 'qr', total_amount: '100.00' };
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 201, headers: ['content-type', ['application/json']] },
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
 			id: 'ORD00001111222233334444555566',
 			type: 'qr',
 			status: 'created',
@@ -622,7 +622,7 @@ describe('Create Order — QR responses', () => {
 		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
 		const body: CreateOrderRequest = { type: 'qr', total_amount: '125.00' };
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 201, headers: ['content-type', ['application/json']] },
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
 			id: 'ORD00001111222233334444555567',
 			type: 'qr',
 			status: 'created',
@@ -656,7 +656,7 @@ describe('Create Order — QR responses', () => {
 		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
 		const body: CreateOrderRequest = { type: 'qr', total_amount: '125.00' };
 		const mockOrderResponse: OrderResponse = {
-			api_response: { status: 201, headers: ['content-type', ['application/json']] },
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
 			id: 'ORD00001111222233334444555568',
 			type: 'qr',
 			status: 'created',
@@ -681,7 +681,7 @@ describe('Create Order — QR responses', () => {
 			body: JSON.stringify(body),
 		}));
 		expect(JSON.parse(JSON.stringify(body))).not.toHaveProperty('transactions.cash_outs');
-		expect(result.api_response.headers).toEqual(['content-type', ['application/json']]);
+		expect(result.api_response.headers).toEqual({ 'content-type': ['application/json'] });
 		expect(result.config?.qr?.mode).toBe('dynamic');
 		expect(result.transactions?.payments?.[0].discounts).toEqual([{ type: 'coupon' }]);
 		expect(result.transactions?.cash_outs?.[0].status_detail).toBe('ready_to_process');
