@@ -41,6 +41,22 @@ export declare type OrderRefundClient = {
 export declare type RefundRequest = {
 	/** Individual transaction refund entries for partial refunds. */
 	transactions?: TransactionRefundRequest[];
+	/** Split 1:N receivers or Checkout Pro participants to refund (instead of transactions). */
+	splits?: (SplitReceiverRefundRequest | SplitUserRefundRequest)[];
+}
+
+/** Split 1:N refund entry, identifying a receiver from the split order. */
+export declare type SplitReceiverRefundRequest = {
+	receiver_id: string;
+	/** Omit to refund the receiver's full portion. */
+	amount?: string;
+}
+
+/** Checkout Pro refund entry, identifying a split participant. */
+export declare type SplitUserRefundRequest = {
+	user_id: number;
+	/** Omit to refund the participant's full portion. */
+	amount?: string;
 }
 
 /**

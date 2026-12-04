@@ -13,6 +13,7 @@ import create from './create';
 import get from './get';
 import process from './process';
 import capture from './capture';
+import events from './events';
 import cancel from './cancel';
 import refund from './refund';
 import search from './search';
@@ -26,6 +27,7 @@ import { OrderCreateData } from './create/types';
 import { OrderGetData } from './get/types';
 import { OrderProcessData } from './process/types';
 import { OrderCaptureData } from './capture/types';
+import type { OrderEventsData, OrderEventsResponse } from './events/types';
 import { OrderCancelData } from './cancel/types';
 import { OrderRefundData } from './refund/types';
 import { OrderSearchData, OrderSearchResponse } from './search/types';
@@ -103,6 +105,16 @@ export class Order {
 	}
 
 	/**
+	 * Simulate the final status of a Point order created with test credentials.
+	 *
+	 * Sends a `POST /v1/orders/{id}/events` request.
+	 */
+	events({ id, body, requestOptions }: OrderEventsData): Promise<OrderEventsResponse> {
+		this.config.options = { ...this.config.options, ...requestOptions };
+		return events({ id, body, config: this.config });
+	}
+
+	/**
 	 * Cancel an order that has not yet been captured.
 	 *
 	 * Sends a `POST /v1/orders/{id}/cancel` request.
@@ -111,6 +123,10 @@ export class Order {
 	 */
 	cancel({ id, requestOptions }: OrderCancelData): Promise<OrderResponse> {
 		this.config.options = { ...this.config.options, ...requestOptions };
+		const cancelInput: unknown = arguments[0];
+		if (typeof cancelInput === 'object' && cancelInput !== null && 'allowCancelableStatus' in cancelInput && cancelInput.allowCancelableStatus === 'at_terminal') {
+			return cancel({ id, config: this.config, allowCancelableStatus: cancelInput.allowCancelableStatus });
+		}
 		return cancel({ id, config: this.config });
 	}
 

@@ -15,12 +15,14 @@ import { OrderResponse } from '../commonTypes';
  * @returns The updated order with a `cancelled` status.
  */
 export default function cancel({ id, config }: OrderCancelClient): Promise<OrderResponse> {
+	const { allowCancelableStatus } = arguments[0];
 	return RestClient.fetch<OrderResponse>(
 		`/v1/orders/${encodePathParam(id)}/cancel`,
 		{
 			method: 'POST',
 			headers: {
 				'Authorization': `Bearer ${config.accessToken}`,
+				...(allowCancelableStatus === 'at_terminal' ? { 'x-allow-cancelable-status': allowCancelableStatus } : {}),
 			},
 			...config.options
 		}

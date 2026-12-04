@@ -13,9 +13,7 @@ describe('Refund Total Order', () => {
 		const mockOrderResponse: OrderResponse = {
 			api_response: {
 				status: 201,
-				headers: [
-					'Content-Type', ['application/json']
-				]
+				headers: { 'Content-Type': ['application/json'] }
 			},
 			id: orderId,
 			status: 'refunded',
@@ -61,9 +59,7 @@ describe('Refund Total Order', () => {
 		const mockOrderResponse: OrderResponse = {
 			api_response: {
 				status: 201,
-				headers: [
-					'Content-Type', ['application/json']
-				]
+				headers: { 'Content-Type': ['application/json'] }
 			},
 			id: orderId,
 			status: 'processed',
@@ -94,5 +90,59 @@ describe('Refund Total Order', () => {
 			}
 		);
 		expect(result).toEqual(mockOrderResponse);
+	});
+
+	test('public refund serializes a Split 1:N receiver refund', async () => {
+		const { Order } = await import('../index');
+		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
+		const orderId = 'ORD01J49MMW3SSBK5PSV3DFR32959';
+		const body: RefundRequest = {
+			splits: [{ receiver_id: '550e8400-e29b-41d4-a716-446655440001', amount: '250.00' }],
+		};
+		const mockOrderResponse: OrderResponse = {
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
+			id: orderId,
+			status: 'processed',
+			status_detail: 'partially_refunded',
+			transactions: { refunds: [{ id: 'REF01J49MMW3SSBK5PSV3DFR32959', amount: '250.00', status: 'processed' }] },
+		};
+		const spyFetch = jest.spyOn(RestClient, 'fetch').mockResolvedValue(mockOrderResponse);
+
+		const result = await order.refund({ id: orderId, body });
+
+		expect(spyFetch).toHaveBeenCalledWith(`/v1/orders/${orderId}/refund`, {
+			method: 'POST',
+			headers: { Authorization: 'Bearer access_token' },
+			body: '{"splits":[{"receiver_id":"550e8400-e29b-41d4-a716-446655440001","amount":"250.00"}]}',
+		});
+		expect(result.status_detail).toBe('partially_refunded');
+		expect(result.transactions?.refunds?.[0].amount).toBe('250.00');
+	});
+
+	test('public refund serializes a Checkout Pro participant refund', async () => {
+		const { Order } = await import('../index');
+		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
+		const orderId = 'ORD01J49MMW3SSBK5PSV3DFR32959';
+		const body: RefundRequest = {
+			splits: [{ user_id: 1, amount: '50.00' }],
+		};
+		const mockOrderResponse: OrderResponse = {
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
+			id: orderId,
+			status: 'processed',
+			status_detail: 'partially_refunded',
+			transactions: { refunds: [{ id: 'REF01J49MMW3SSBK5PSV3DFR32959', amount: '50.00', status: 'processed' }] },
+		};
+		const spyFetch = jest.spyOn(RestClient, 'fetch').mockResolvedValue(mockOrderResponse);
+
+		const result = await order.refund({ id: orderId, body });
+
+		expect(spyFetch).toHaveBeenCalledWith(`/v1/orders/${orderId}/refund`, {
+			method: 'POST',
+			headers: { Authorization: 'Bearer access_token' },
+			body: '{"splits":[{"user_id":1,"amount":"50.00"}]}',
+		});
+		expect(result.status_detail).toBe('partially_refunded');
+		expect(result.transactions?.refunds?.[0].amount).toBe('50.00');
 	});
 });

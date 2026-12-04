@@ -4,6 +4,8 @@ import { MercadoPagoConfig } from '@src/mercadoPagoConfig';
 import type { OrderCreateClient, CreateOrderRequest } from './types';
 import create from '.';
 import { createEmailTestUser } from '@src/mocks/createEmailTestUser';
+import { Order } from '..';
+import type { OrderResponse } from '../commonTypes';
 
 jest.mock('@utils/restClient');
 
@@ -526,5 +528,163 @@ describe('Create Order — Checkout PRO', () => {
 				body: expect.stringContaining('"apartment":"B"')
 			})
 		);
+	});
+});
+
+describe('Create Order — Checkout API variants', () => {
+	test('serializes checkout location, callback and 3DS settings', async () => {
+		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
+		const body: CreateOrderRequest = {
+			type: 'online',
+			total_amount: '100.00',
+			config: {
+				location: { state_id: 'BR-SP' },
+				online: {
+					callback_url: 'https://merchant.example/pse/return',
+					transaction_security: { validation: 'on_fraud_risk', liability_shift: 'required' },
+				},
+			},
+		};
+		const spyFetch = jest.spyOn(RestClient, 'fetch');
+
+		await create({ body, config });
+
+		expect(spyFetch).toHaveBeenCalledWith('/v1/orders', expect.objectContaining({
+			body: JSON.stringify(body),
+		}));
+		expect(JSON.parse(JSON.stringify(body))).toMatchObject({
+			config: {
+				location: { state_id: 'BR-SP' },
+				online: {
+					callback_url: 'https://merchant.example/pse/return',
+					transaction_security: { validation: 'on_fraud_risk', liability_shift: 'required' },
+				},
+			},
+		});
+	});
+
+	test('serializes Point terminal configuration', async () => {
+		const config = new MercadoPagoConfig({ accessToken: 'access_token' });
+		const body: CreateOrderRequest = {
+			type: 'point',
+			total_amount: '100.00',
+			config: {
+				point: {
+					terminal_id: 'terminal-1',
+					screen_time: 'PT30S',
+					print_on_terminal: 'no_ticket',
+					ticket_number: 'ticket-1',
+				},
+			},
+		};
+		const spyFetch = jest.spyOn(RestClient, 'fetch');
+
+		await create({ body, config });
+
+		expect(spyFetch).toHaveBeenCalledWith('/v1/orders', expect.objectContaining({
+			body: JSON.stringify(body),
+		}));
+		expect(JSON.parse(JSON.stringify(body))).toMatchObject({ config: { point: {
+			terminal_id: 'terminal-1',
+			screen_time: 'PT30S',
+			print_on_terminal: 'no_ticket',
+			ticket_number: 'ticket-1',
+		} } });
+	});
+});
+
+describe('Create Order — QR responses', () => {
+	test('returns typed QR configuration and payment fields through the public create method', async () => {
+		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
+		const body: CreateOrderRequest = { type: 'qr', total_amount: '100.00' };
+		const mockOrderResponse: OrderResponse = {
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
+			id: 'ORD00001111222233334444555566',
+			type: 'qr',
+			status: 'created',
+			config: { qr: { external_pos_id: 'EXTERNALPOS019285', mode: 'dynamic' } },
+			transactions: { payments: [{ id: 'PAY01J67CQQH5904WDBVZEM4JMEP3', amount: '100.00', status: 'created', status_detail: 'ready_to_process' }] },
+		};
+		const spyFetch = jest.spyOn(RestClient, 'fetch').mockResolvedValue(mockOrderResponse);
+
+		const result = await order.create({ body });
+
+		expect(spyFetch).toHaveBeenCalledWith('/v1/orders', expect.objectContaining({
+			method: 'POST',
+			body: JSON.stringify(body),
+		}));
+		expect(result.config?.qr?.external_pos_id).toBe('EXTERNALPOS019285');
+		expect(result.config?.qr?.mode).toBe('dynamic');
+		expect(result.transactions?.payments?.[0].status_detail).toBe('ready_to_process');
+	});
+
+	test('returns typed QR CA cash-out status details and additional information', async () => {
+		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
+		const body: CreateOrderRequest = { type: 'qr', total_amount: '125.00' };
+		const mockOrderResponse: OrderResponse = {
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
+			id: 'ORD00001111222233334444555567',
+			type: 'qr',
+			status: 'created',
+			config: { qr: { external_pos_id: 'EXTERNALPOS019285', mode: 'hybrid' } },
+			transactions: {
+				payments: [{ amount: '100.00', status: 'created', status_detail: 'ready_to_process' }],
+				cash_outs: [{
+					id: 'CAS01J67CQQH5904WDBVZEM4JMEP3',
+					amount: '25.00',
+					status: 'created',
+					status_detail: 'ready_to_process',
+					additional_info: { agency_type: 'AGTEC' },
+				}],
+			},
+		};
+		const spyFetch = jest.spyOn(RestClient, 'fetch').mockResolvedValue(mockOrderResponse);
+
+		const result = await order.create({ body });
+
+		expect(spyFetch).toHaveBeenCalledWith('/v1/orders', expect.objectContaining({
+			method: 'POST',
+			body: JSON.stringify(body),
+		}));
+		expect(result.config?.qr?.mode).toBe('hybrid');
+		expect(result.transactions?.cash_outs?.[0].amount).toBe('25.00');
+		expect(result.transactions?.cash_outs?.[0].status_detail).toBe('ready_to_process');
+		expect(result.transactions?.cash_outs?.[0].additional_info).toEqual({ agency_type: 'AGTEC' });
+	});
+
+	test('keeps QR CA cash-outs in the typed create response rather than the request body', async () => {
+		const order = new Order(new MercadoPagoConfig({ accessToken: 'access_token' }));
+		const body: CreateOrderRequest = { type: 'qr', total_amount: '125.00' };
+		const mockOrderResponse: OrderResponse = {
+			api_response: { status: 201, headers: { 'content-type': ['application/json'] } },
+			id: 'ORD00001111222233334444555568',
+			type: 'qr',
+			status: 'created',
+			config: { qr: { external_pos_id: 'EXTERNALPOS019285', mode: 'dynamic' } },
+			transactions: {
+				payments: [{ amount: '100.00', status_detail: 'ready_to_process', discounts: [{ type: 'coupon' }] }],
+				cash_outs: [{
+					id: 'CAS01J67CQQH5904WDBVZEM4JMEP3',
+					amount: '25.00',
+					status: 'created',
+					status_detail: 'ready_to_process',
+					additional_info: { agency_type: 'AGTEC' },
+				}],
+			},
+		};
+		const spyFetch = jest.spyOn(RestClient, 'fetch').mockResolvedValue(mockOrderResponse);
+
+		const result = await order.create({ body });
+
+		expect(spyFetch).toHaveBeenCalledWith('/v1/orders', expect.objectContaining({
+			method: 'POST',
+			body: JSON.stringify(body),
+		}));
+		expect(JSON.parse(JSON.stringify(body))).not.toHaveProperty('transactions.cash_outs');
+		expect(result.api_response.headers).toEqual({ 'content-type': ['application/json'] });
+		expect(result.config?.qr?.mode).toBe('dynamic');
+		expect(result.transactions?.payments?.[0].discounts).toEqual([{ type: 'coupon' }]);
+		expect(result.transactions?.cash_outs?.[0].status_detail).toBe('ready_to_process');
+		expect(result.transactions?.cash_outs?.[0].additional_info).toEqual({ agency_type: 'AGTEC' });
 	});
 });

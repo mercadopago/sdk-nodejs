@@ -1,5 +1,10 @@
 # Releases
 
+## VERSION 3.7.0 - 2026-12-02
+- feat(order): add Point order event simulation, split receiver and Checkout Pro participant refunds, search pagination fields, and opt-in cancellation at the terminal.
+- feat(order): complete Split Payments 1:N request and response types, QR and shipment models, taxes, discounts, cash-out details, and channel-specific payment and card fields.
+- fix(order): correct Point configuration types and event validation type narrowing; align HTTP response header types with the transport metadata.
+
 ## VERSION 3.6.2 - 2026-11-10
 - fix: preserve API error details when the response has no message and handle bodies that cannot be serialized
 
