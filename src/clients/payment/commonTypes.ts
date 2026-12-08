@@ -528,9 +528,23 @@ export declare type ThreeDSInfo = {
  * Network-level transaction reference from the card network gateway.
  */
 export declare type GatewayReference = {
-  /** Transaction ID assigned by the card network (Visa, Mastercard, etc.). */
+  /**
+   * Transaction ID assigned by the card network (Visa, Mastercard, etc.).
+   * Resend it in the next credential-on-file charge as
+   * `point_of_interaction.transaction_data.network_data.transaction_id`.
+   */
   network_transaction_id?: string;
-  /** Card-network identifiers returned when the gateway reference is expanded. */
+  /**
+   * Mastercard Transaction Link ID. Other card networks do not return it.
+   * Resend it in the next credential-on-file charge as
+   * `point_of_interaction.transaction_data.network_data.transaction_link_id`.
+   */
+  network_transaction_link_id?: string;
+  /**
+   * @deprecated The API does not return `network_data` inside `expanded.gateway.reference`;
+   * read {@link GatewayReference.network_transaction_id} and
+   * {@link GatewayReference.network_transaction_link_id} instead.
+   */
   network_data?: NetworkData;
 };
 
