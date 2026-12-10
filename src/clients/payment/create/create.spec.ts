@@ -83,13 +83,13 @@ describe('Testing create payments', () => {
 				gateway: {
 					reference: {
 						network_transaction_id: 'n7w-c0d3-t7d',
-						network_data: { transaction_id: 'VISA-TID-ABC123' },
+						network_transaction_link_id: 'MC-LINK-123',
 					},
 				},
 			},
 		};
 
 		expect(response.point_of_interaction?.transaction_data?.network_data?.transaction_id).toBe('VISA-TID-ABC123');
-		expect(response.expanded?.gateway?.reference?.network_data?.transaction_id).toBe('VISA-TID-ABC123');
+		expect(response.expanded?.gateway?.reference?.network_transaction_link_id).toBe('MC-LINK-123');
 	});
 });

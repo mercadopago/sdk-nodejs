@@ -1,7 +1,7 @@
 # Releases
 
 ## VERSION 3.7.0 - 2026-12-02
-- feat(payment): type `network_transaction_link_id` in `expanded.gateway.reference` (`GatewayReference`), so the Mastercard Transaction Link ID can be resent as `network_data.transaction_link_id` in the next credential-on-file charge. `GatewayReference.network_data` is deprecated: the API does not return it in that node.
+- feat(payment): type `network_transaction_link_id` in `expanded.gateway.reference` (`GatewayReference`), so the Mastercard Transaction Link ID can be resent as `network_data.transaction_link_id` in the next credential-on-file charge. `GatewayReference.network_data` is removed (breaking at compile time only): the API never returns it in that node, so it was always `undefined`. `network_data` in `point_of_interaction` and the `forward_data` types are unchanged.
 - fix: the `expandResponseNodes` request option now sends the documented `X-Expand-Response-Nodes` header instead of `X-Expand-Responde-Nodes`. The option is unchanged and the API accepts both spellings; `AppConfig.Headers.EXPAND_RESPONDE_NODES` is kept as a deprecated alias. Test mocks that assert the old header name must be updated.
 - docs(payment): add a credential-on-file Payments API example (CIT, recurring MIT, unscheduled MIT).
 - feat(order): add Point order event simulation, split receiver and Checkout Pro participant refunds, search pagination fields, and opt-in cancellation at the terminal.

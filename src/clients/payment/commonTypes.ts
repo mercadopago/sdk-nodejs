@@ -540,12 +540,6 @@ export declare type GatewayReference = {
    * `point_of_interaction.transaction_data.network_data.transaction_link_id`.
    */
   network_transaction_link_id?: string;
-  /**
-   * @deprecated The API does not return `network_data` inside `expanded.gateway.reference`;
-   * read {@link GatewayReference.network_transaction_id} and
-   * {@link GatewayReference.network_transaction_link_id} instead.
-   */
-  network_data?: NetworkData;
 };
 
 /**

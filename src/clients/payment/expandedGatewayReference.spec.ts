@@ -17,4 +17,11 @@ describe('Expanded gateway reference', () => {
 		expect(payment.expanded?.gateway?.reference?.network_transaction_id).toBe('VISA123');
 		expect(payment.expanded?.gateway?.reference?.network_transaction_link_id).toBeUndefined();
 	});
+
+	test('does not expose network_data, which the API never returns in this node', () => {
+		const reference: GatewayReference = { network_transaction_id: 'MDSNGCVWM0917' };
+
+		// @ts-expect-error network_data only exists in point_of_interaction.transaction_data
+		expect(reference.network_data).toBeUndefined();
+	});
 });
