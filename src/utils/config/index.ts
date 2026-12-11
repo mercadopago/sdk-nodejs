@@ -42,7 +42,7 @@ export class AppConfig {
 	 * Embedded into the `User-Agent` and `X-Tracking-Id` headers so the
 	 * API can attribute traffic to a specific SDK release.
 	 */
-	static SDK_VERSION = '3.7.0';
+	static SDK_VERSION = '3.8.0';
 
 	/**
 	 * Canonical HTTP header names used in every request to the MercadoPago API.
@@ -68,7 +68,12 @@ export class AppConfig {
 		PLATFORM_ID: 'X-Platform-Id',
 		/** MELI session identifier for session-level tracking. */
 		MELI_SESSION_ID: 'X-Meli-Session-Id',
-		/** Comma-separated response nodes to expand. */
+		/** Comma-separated response nodes to expand (e.g. `gateway.reference`). */
+		EXPAND_RESPONSE_NODES: 'X-Expand-Response-Nodes',
+		/**
+		 * @deprecated Legacy misspelling of {@link AppConfig.Headers.EXPAND_RESPONSE_NODES}.
+		 * The API still accepts it; the SDK no longer sends it.
+		 */
 		EXPAND_RESPONDE_NODES: 'X-Expand-Responde-Nodes',
 		/** Card validation mode header. */
 		CARD_VALIDATION: 'X-Card-Validation',

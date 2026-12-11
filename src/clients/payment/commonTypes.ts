@@ -485,6 +485,21 @@ export declare type PointOfInteraction = {
   transaction_data?: TransactionData;
   /** Business context (unit / sub-unit). */
   business_info?: BusinessInfo;
+  /** State or province used for the payment's tax context. */
+  location?: PointOfInteractionLocation;
+};
+
+/**
+ * State or province of a payment within a {@link PointOfInteraction}, used by sellers that need
+ * it for tax purposes. Optional; send it only when needed.
+ */
+export declare type PointOfInteractionLocation = {
+  /** State or province identifier (e.g. `AR-B`, `MX-DIF`). Required when `location` is sent. */
+  state_id?: string;
+  /**
+   * Origin of the state: `"collector"` (seller), `"payer"`, `"store"` or `"shipment"`.
+   */
+  source?: string;
 };
 
 export declare type NetworkData = {
@@ -528,10 +543,18 @@ export declare type ThreeDSInfo = {
  * Network-level transaction reference from the card network gateway.
  */
 export declare type GatewayReference = {
-  /** Transaction ID assigned by the card network (Visa, Mastercard, etc.). */
+  /**
+   * Transaction ID assigned by the card network (Visa, Mastercard, etc.).
+   * Resend it in the next credential-on-file charge as
+   * `point_of_interaction.transaction_data.network_data.transaction_id`.
+   */
   network_transaction_id?: string;
-  /** Card-network identifiers returned when the gateway reference is expanded. */
-  network_data?: NetworkData;
+  /**
+   * Mastercard Transaction Link ID. Other card networks do not return it.
+   * Resend it in the next credential-on-file charge as
+   * `point_of_interaction.transaction_data.network_data.transaction_link_id`.
+   */
+  network_transaction_link_id?: string;
 };
 
 /**

@@ -40,7 +40,11 @@ export declare type Options = {
 	corporationId?: string;
 	/** MELI session identifier for session tracking (sent as `X-Meli-Session-Id`). */
 	meliSessionId?: string;
-	/** Comma-separated node names to expand in the response payload. */
+	/**
+	 * Comma-separated node names to expand in the response payload, sent as
+	 * `X-Expand-Response-Nodes`. Use `gateway.reference` on credential-on-file payments to
+	 * receive the card-network identifiers in `expanded.gateway.reference`.
+	 */
 	expandResponseNodes?: string;
 	/** Card validation mode header value. */
 	cardValidation?: string;

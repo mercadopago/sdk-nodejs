@@ -187,7 +187,7 @@ class RestClient {
 			...(integratorId ? { [AppConfig.Headers.INTEGRATOR_ID]: integratorId } : {}),
 			...(platformId ? { [AppConfig.Headers.PLATFORM_ID]: platformId } : {}),
 			...(meliSessionId ? { [AppConfig.Headers.MELI_SESSION_ID]: meliSessionId } : {}),
-			...(expandResponseNodes ? { [AppConfig.Headers.EXPAND_RESPONDE_NODES]: expandResponseNodes } : {}),
+			...(expandResponseNodes ? { [AppConfig.Headers.EXPAND_RESPONSE_NODES]: expandResponseNodes } : {}),
 			...(cardValidation ? { [AppConfig.Headers.CARD_VALIDATION]: cardValidation } : {}),
 			...(testToken ? { [AppConfig.Headers.TEST_TOKEN]: testToken.toString() } : {}),
 		};
