@@ -485,6 +485,21 @@ export declare type PointOfInteraction = {
   transaction_data?: TransactionData;
   /** Business context (unit / sub-unit). */
   business_info?: BusinessInfo;
+  /** State or province used for the payment's tax context. */
+  location?: PointOfInteractionLocation;
+};
+
+/**
+ * State or province of a payment within a {@link PointOfInteraction}, used by sellers that need
+ * it for tax purposes. Optional; send it only when needed.
+ */
+export declare type PointOfInteractionLocation = {
+  /** State or province identifier (e.g. `AR-B`, `MX-DIF`). Required when `location` is sent. */
+  state_id?: string;
+  /**
+   * Origin of the state: `"collector"` (seller), `"payer"`, `"store"` or `"shipment"`.
+   */
+  source?: string;
 };
 
 export declare type NetworkData = {

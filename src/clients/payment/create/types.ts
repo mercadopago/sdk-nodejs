@@ -9,7 +9,7 @@
  */
 import type { Address, Items, Shipments } from '@src/clients/commonTypes';
 import type { MercadoPagoConfig } from '@src/mercadoPagoConfig';
-import type { Identification, Payer, Phone } from '../commonTypes';
+import type { Identification, Payer, Phone, PointOfInteractionLocation } from '../commonTypes';
 import type { Options } from '@src/types';
 
 /**
@@ -200,6 +200,11 @@ export declare type PointOfInteractionRequest = {
   sub_type?: string,
   /** Subscription / recurring transaction data. */
   transaction_data?: TransactionDataRequest,
+  /**
+   * Optional state or province for the payment's tax context, for sellers that must report it.
+   * When sent, `state_id` is required; the API validates the values.
+   */
+  location?: PointOfInteractionLocation,
 };
 
 /**

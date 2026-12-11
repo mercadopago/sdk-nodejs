@@ -92,4 +92,49 @@ describe('Testing create payments', () => {
 		expect(response.point_of_interaction?.transaction_data?.network_data?.transaction_id).toBe('VISA-TID-ABC123');
 		expect(response.expanded?.gateway?.reference?.network_transaction_link_id).toBe('MC-LINK-123');
 	});
+
+	test('should send point_of_interaction.location with credential-on-file data', async () => {
+		const client = new MercadoPagoConfig({ accessToken: 'token' });
+		const mockBody: PaymentCreateRequest = {
+			transaction_amount: 12.34,
+			payer: { email: 'email@example.com' },
+			point_of_interaction: {
+				type: 'CREDENTIAL_ON_FILE',
+				sub_type: 'unscheduled',
+				location: { state_id: 'MX-DIF', source: 'collector' },
+				transaction_data: {
+					first_transaction: false,
+					storage: 'stored',
+					transaction_initiator: 'merchant',
+				},
+			},
+		};
+
+		await create({ body: mockBody, config: client });
+
+		const { calls } = jest.spyOn(RestClient, 'fetch').mock;
+		const [, options] = calls[calls.length - 1] as [string, { body: string }];
+		expect(JSON.parse(options.body).point_of_interaction.location).toEqual({ state_id: 'MX-DIF', source: 'collector' });
+	});
+
+	test('should omit point_of_interaction.location when not set', async () => {
+		const client = new MercadoPagoConfig({ accessToken: 'token' });
+		const mockBody: PaymentCreateRequest = {
+			transaction_amount: 12.34,
+			point_of_interaction: { type: 'CREDENTIAL_ON_FILE', sub_type: 'recurring' },
+		};
+
+		await create({ body: mockBody, config: client });
+
+		const { calls } = jest.spyOn(RestClient, 'fetch').mock;
+		const [, options] = calls[calls.length - 1] as [string, { body: string }];
+		expect(JSON.parse(options.body).point_of_interaction).not.toHaveProperty('location');
+	});
+
+	test('should expose point_of_interaction.location in responses', () => {
+		const payment = JSON.parse('{"id":123,"point_of_interaction":{"type":"CREDENTIAL_ON_FILE","location":{"state_id":"AR-B","source":"payer"}}}') as PaymentResponse;
+
+		expect(payment.point_of_interaction?.location?.state_id).toBe('AR-B');
+		expect(payment.point_of_interaction?.location?.source).toBe('payer');
+	});
 });

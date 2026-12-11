@@ -32,6 +32,8 @@ async function run(): Promise<void> {
 			point_of_interaction: {
 				type: 'CREDENTIAL_ON_FILE',
 				sub_type: 'recurring',
+				// Optional: only sellers that need the state for tax purposes send `location`, e.g.
+				// location: { state_id: 'AR-B', source: 'collector' },
 				transaction_data: {
 					first_transaction: true,
 					storage: 'store',
